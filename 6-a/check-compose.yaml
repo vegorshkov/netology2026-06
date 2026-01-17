@@ -1,0 +1,13 @@
+---
+- name: Check compose.yaml structure
+  hosts: manager
+  become: true
+  tasks:
+    - name: Get compose.yaml content
+      shell: "cat /opt/app/compose.yaml"
+      register: compose_content
+      changed_when: false
+    
+    - name: Show compose content
+      debug:
+        var: compose_content.stdout

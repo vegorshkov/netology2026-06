@@ -1,0 +1,49 @@
+---
+- name: Fix DNSRR mode issue in compose.yaml
+  hosts: manager
+  become: true
+  tasks:
+    - name: Backup original compose
+      copy:
+        src: /opt/app/compose.yaml
+        dest: /opt/app/compose.yaml.backup
+        remote_src: true
+
+    - name: Remove endpoint_mode: dnsrr for reverse-proxy
+      replace:
+        path: /opt/app/compose.yaml
+        regex: '(\s+)endpoint_mode: dnsrr'
+        replace: '# \1endpoint_mode: dnsrr  # Incompatible with published ports'
+
+    - name: Show the fixed file
+      shell: cat /opt/app/compose.yaml
+      register: fixed_compose
+      changed_when: false
+
+    - name: Debug fixed compose
+      debug:
+        var: fixed_compose.stdout
+
+    - name: Build the web application image
+      command: docker build -t fastapi-app:latest /opt/app -f /opt/app/Dockerfile.python
+
+    - name: Remove existing stack
+      command: docker stack rm app
+      ignore_errors: yes
+      failed_when: false
+
+    - name: Wait for cleanup
+      pause:
+        seconds: 10
+
+    - name: Deploy fixed stack
+      command: docker stack deploy -c /opt/app/compose.yaml app
+
+    - name: Check deployment status
+      command: docker stack ps app
+      register: stack_status
+      changed_when: false
+
+    - name: Show stack status
+      debug:
+        var: stack_status.stdout_lines

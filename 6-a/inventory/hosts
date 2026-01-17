@@ -1,0 +1,12 @@
+
+[manager]
+62.84.118.23 ansible_user=ubuntu
+
+[workers]
+89.169.129.7 ansible_user=ubuntu
+158.160.46.204 ansible_user=ubuntu
+
+
+[nodes:children]
+manager
+workers

@@ -1,0 +1,162 @@
+Структура директории: /home/vgorshkov/Desktop/Школа лидера поток.3/STUDENT/DZ/6
+Дата создания: Tue Jan 13 12:33:09 AM MSK 2026
+==========================================
+📄 cloud-init.yaml
+📄 create_vm.sh
+📄 create_vm.sh-old1
+📄 del.sh
+📄 directory_structure.txt
+📁 download/
+    📁 netology2026-05-virt-04-docker-in-practice-task3/
+        📄 compose.yaml
+        📄 compose.yaml.task01.backup
+        📄 Dockerfile
+        📄 Dockerfile.python
+        📁 haproxy/
+            📁 reverse/
+                📄 haproxy.cfg
+        📄 LICENSE
+        📄 main.py
+        📁 mysql-init/
+            📄 init.sql
+        📁 nginx/
+            📁 ingress/
+                📄 default.conf
+                📄 nginx.conf
+        📁 print-screens/
+            📄 add_passwords_to_env.png
+            📄 check_table.png
+            📄 docker stats.png
+            📄 newest_proxy.yaml.png
+            📄 sql_connect_to_db.png
+            📄 sql_select_from_db-1.png
+            📄 sql_select_from_db.png
+        📄 proverka.sh
+        📄 proxy.yaml
+        📄 README.md
+        📄 requirements.txt
+        📄 run_local.sh
+        📄 schema.pdf
+        📄 test_db.py
+📄 git_clone_old_project_with_backup-scripts.png
+📄 join to docker swarm.png
+📄 node_info.png
+📄 node_stack_info-1.png
+📄 scan.sh
+📁 upload/
+    📁 05-virt-05-docker-swarm-task-01/
+        📄 compose.yaml
+        📄 compose.yaml.task01.backup
+        📄 Dockerfile
+        📄 Dockerfile.python
+        📁 haproxy/
+            📁 reverse/
+                📄 haproxy.cfg
+        📄 LICENSE
+        📁 main/
+            📄 create_vm.sh
+            📄 create_vm.sh-old1
+            📄 del.sh
+            📄 git_clone_old_project_with_backup-scripts.png
+            📄 join to docker swarm.png
+            📄 node_info.png
+            📄 node_stack_info-1.png
+            📄 собрал docker swarm.png
+        📄 main.py
+        📁 mysql-init/
+            📄 init.sql
+        📁 nginx/
+            📁 ingress/
+                📄 default.conf
+                📄 nginx.conf
+        📄 proverka.sh
+        📄 proxy.yaml
+        📄 README.md
+        📄 requirements.txt
+        📄 run_local.sh
+        📄 scan.sh
+        📄 schema.pdf
+        📄 test_db.py
+📄 собрал docker swarm.png
+/home/vgorshkov/Desktop/Школа лидера поток.3/STUDENT/DZ/6
+├── cloud-init.yaml
+├── create_vm.sh
+├── create_vm.sh-old1
+├── del.sh
+├── directory_structure.txt
+├── download
+│   └── netology2026-05-virt-04-docker-in-practice-task3
+│       ├── compose.yaml
+│       ├── compose.yaml.task01.backup
+│       ├── Dockerfile
+│       ├── Dockerfile.python
+│       ├── haproxy
+│       │   └── reverse
+│       │       └── haproxy.cfg
+│       ├── LICENSE
+│       ├── main.py
+│       ├── mysql-init
+│       │   └── init.sql
+│       ├── nginx
+│       │   └── ingress
+│       │       ├── default.conf
+│       │       └── nginx.conf
+│       ├── print-screens
+│       │   ├── add_passwords_to_env.png
+│       │   ├── check_table.png
+│       │   ├── docker stats.png
+│       │   ├── newest_proxy.yaml.png
+│       │   ├── sql_connect_to_db.png
+│       │   ├── sql_select_from_db-1.png
+│       │   └── sql_select_from_db.png
+│       ├── proverka.sh
+│       ├── proxy.yaml
+│       ├── README.md
+│       ├── requirements.txt
+│       ├── run_local.sh
+│       ├── schema.pdf
+│       └── test_db.py
+├── git_clone_old_project_with_backup-scripts.png
+├── join to docker swarm.png
+├── node_info.png
+├── node_stack_info-1.png
+├── scan.sh
+├── upload
+│   └── 05-virt-05-docker-swarm-task-01
+│       ├── compose.yaml
+│       ├── compose.yaml.task01.backup
+│       ├── Dockerfile
+│       ├── Dockerfile.python
+│       ├── haproxy
+│       │   └── reverse
+│       │       └── haproxy.cfg
+│       ├── LICENSE
+│       ├── main
+│       │   ├── create_vm.sh
+│       │   ├── create_vm.sh-old1
+│       │   ├── del.sh
+│       │   ├── git_clone_old_project_with_backup-scripts.png
+│       │   ├── join to docker swarm.png
+│       │   ├── node_info.png
+│       │   ├── node_stack_info-1.png
+│       │   └── собрал docker swarm.png
+│       ├── main.py
+│       ├── mysql-init
+│       │   └── init.sql
+│       ├── nginx
+│       │   └── ingress
+│       │       ├── default.conf
+│       │       └── nginx.conf
+│       ├── proverka.sh
+│       ├── proxy.yaml
+│       ├── README.md
+│       ├── requirements.txt
+│       ├── run_local.sh
+│       ├── scan.sh
+│       ├── schema.pdf
+│       └── test_db.py
+└── собрал docker swarm.png
+
+16 directories, 61 files
+
+Дополнительная информация добавлена с помощью tree

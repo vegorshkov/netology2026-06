@@ -1,0 +1,111 @@
+---
+- name: Prepare all nodes (Docker, Git)
+  hosts: all
+  become: true
+  tasks:
+    - name: Install base packages
+      apt:
+        name: "{{ docker_packages }}"
+        state: present
+        update_cache: yes
+
+    - name: Add Docker GPG key
+      get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /usr/share/keyrings/docker.gpg
+        mode: '0644'
+
+    - name: Add Docker repository
+      apt_repository:
+        repo: "{{ docker_repo }}"
+        filename: docker
+        state: present
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+
+    - name: Install Docker
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        state: present
+        update_cache: yes
+    
+    # - name: Install Docker
+    #   apt:
+    #     name:
+    #       - docker-ce
+    #       - docker-ce-cli
+    #       - containerd.io
+    #       - docker-compose-plugin
+    #     state: present
+    #     update_cache: yes
+
+    - name: Enable Docker
+      service:
+        name: docker
+        enabled: yes
+        state: started
+
+    - name: Add ubuntu to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+
+    - name: Clone application repo
+      git:
+        repo: "{{ app_repo }}"
+        dest: "{{ app_path }}"
+        force: yes
+
+# -----------------------------
+
+- name: Init Docker Swarm on manager
+  hosts: manager
+  become: true
+  tasks:
+    - name: Initialize swarm
+      command: docker swarm init --advertise-addr {{ ansible_default_ipv4.address }}
+      register: swarm_init
+      failed_when: false
+      changed_when: "'Swarm initialized' in swarm_init.stdout"
+
+    - name: Get worker join token
+      command: docker swarm join-token -q worker
+      register: worker_token
+      changed_when: false
+
+    - name: Set join token fact
+      set_fact:
+        swarm_worker_token: "{{ worker_token.stdout }}"
+
+# -----------------------------
+
+- name: Join workers to swarm
+  hosts: workers
+  become: true
+  tasks:
+    - name: Join swarm
+      command: >
+        docker swarm join
+        --token {{ hostvars['manager'][0]].swarm_worker_token }}
+        {{ hostvars['manager'][0]].ansible_default_ipv4.address }}:2377
+      register: join_result
+      failed_when: false
+      changed_when: "'This node joined a swarm' in join_result.stdout"
+
+# -----------------------------
+
+- name: Deploy stack from manager
+  hosts: manager
+  become: true
+  tasks:
+    - name: Deploy application stack
+      command: docker stack deploy -c {{ app_path }}/docker-compose.yaml app
+

@@ -1,0 +1,11 @@
+docker_packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - git
+
+docker_repo: "deb [arch=amd64 signed-by=/usr/share/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable"
+
+app_repo: "https://github.com/vegorshkov/05-virt-05-docker-swarm-task-01.git"
+app_path: "/opt/app"
+

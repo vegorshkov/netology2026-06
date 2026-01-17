@@ -1,0 +1,37 @@
+---
+- name: Fix compose.yaml for Docker Swarm
+  hosts: manager
+  become: true
+  tasks:
+    - name: Backup original compose.yaml
+      copy:
+        src: /opt/app/compose.yaml
+        dest: /opt/app/compose.yaml.backup
+        remote_src: true
+
+    - name: Show current compose.yaml
+      shell: cat /opt/app/compose.yaml
+      register: current_compose
+      changed_when: false
+
+    - name: Debug current compose
+      debug:
+        var: current_compose.stdout
+
+    - name: Fix compose.yaml - remove dnsrr mode
+      replace:
+        path: /opt/app/compose.yaml
+        regex: 'mode: dnsrr'
+        replace: 'mode: replicated\n    replicas: 1'
+
+    - name: Show fixed compose.yaml
+      shell: cat /opt/app/compose.yaml
+      register: fixed_compose
+      changed_when: false
+
+    - name: Debug fixed compose
+      debug:
+        var: fixed_compose.stdout
+
+    - name: Try to deploy again
+      command: docker stack deploy -c /opt/app/compose.yaml app

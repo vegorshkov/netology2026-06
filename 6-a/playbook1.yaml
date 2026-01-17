@@ -1,0 +1,151 @@
+---
+# =========================
+# PREPARE ALL NODES
+# =========================
+- name: Prepare all nodes (Docker, Git)
+  hosts: all
+  become: true
+  vars:
+    docker_packages:
+      - ca-certificates
+      - curl
+      - gnupg
+      - git
+
+    docker_repo: >
+      deb [arch=amd64 signed-by=/usr/share/keyrings/docker.gpg]
+      https://download.docker.com/linux/ubuntu
+      {{ ansible_lsb.codename }} stable
+
+    app_repo: "https://github.com/vegorshkov/05-virt-05-docker-swarm-task-01.git"
+    app_path: "/opt/app"
+
+  tasks:
+    - name: Wait for cloud-init to finish
+      command: cloud-init status --wait
+      changed_when: false
+
+    - name: Ensure apt is not locked
+      shell: |
+        while fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; do
+          sleep 3
+        done
+      changed_when: false
+
+    - name: Update apt cache (safe)
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install base packages
+      apt:
+        name: "{{ docker_packages }}"
+        state: present
+
+    - name: Create keyrings directory
+      file:
+        path: /usr/share/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Add Docker GPG key
+      get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /usr/share/keyrings/docker.gpg
+        mode: '0644'
+
+    - name: Add Docker repository
+      apt_repository:
+        repo: "{{ docker_repo }}"
+        filename: docker
+        state: present
+
+    - name: Update apt cache after Docker repo
+      apt:
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+        state: present
+
+    - name: Enable and start Docker
+      service:
+        name: docker
+        enabled: yes
+        state: started
+
+    - name: Add ubuntu to docker group
+      user:
+        name: ubuntu
+        groups: docker
+        append: yes
+
+    - name: Clone application repository
+      git:
+        repo: "{{ app_repo }}"
+        dest: "{{ app_path }}"
+        force: yes
+
+
+# =========================
+# INIT SWARM (MANAGER)
+# =========================
+- name: Init Docker Swarm on manager
+  hosts: manager
+  become: true
+  tasks:
+    - name: Check swarm status
+      command: docker info --format '{{ "{{ .Swarm.LocalNodeState }}" }}'
+      register: swarm_state
+      changed_when: false
+      failed_when: false
+
+    - name: Initialize swarm
+      command: docker swarm init --advertise-addr {{ ansible_default_ipv4.address }}
+      when: swarm_state.stdout != "active"
+
+    - name: Get worker join token
+      command: docker swarm join-token -q worker
+      register: worker_token
+      changed_when: false
+
+    - name: Save join token
+      set_fact:
+        swarm_worker_token: "{{ worker_token.stdout }}"
+
+
+# =========================
+# JOIN WORKERS
+# =========================
+- name: Join workers to swarm
+  hosts: workers
+  become: true
+  tasks:
+    - name: Check swarm state
+      command: docker info --format '{{ "{{ .Swarm.LocalNodeState }}" }}'
+      register: swarm_state
+      changed_when: false
+      failed_when: false
+
+    - name: Join swarm
+      command: >
+        docker swarm join
+        --token {{ hostvars[groups['manager'][0]].swarm_worker_token }}
+        {{ hostvars[groups['manager'][0]].ansible_default_ipv4.address }}:2377
+      when: swarm_state.stdout != "active"
+
+
+# =========================
+# DEPLOY STACK
+# =========================
+- name: Deploy stack from manager
+  hosts: manager
+  become: true
+  tasks:
+    - name: Deploy application stack
+      command: docker stack deploy -c /opt/app/docker-compose.yaml app
